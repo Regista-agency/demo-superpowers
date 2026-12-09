@@ -29,6 +29,13 @@ def jours_du_bloc(debut: date, duree: int) -> list[date]:
     return jours
 
 
+def jours_occupes(chantiers: list[Chantier]) -> dict[str, set[date]]:
+    occupes: dict[str, set[date]] = {}
+    for c in chantiers:
+        occupes.setdefault(c.equipe, set()).update(jours_du_bloc(c.debut, c.duree_jours))
+    return occupes
+
+
 def _pluvieux(jour: date, pluie: dict[date, float]) -> bool:
     return pluie.get(jour, 0.0) >= SEUIL_PLUIE  # prévision absente = sec
 
