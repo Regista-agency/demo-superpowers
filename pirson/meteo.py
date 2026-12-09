@@ -1,4 +1,4 @@
-"""Propositions de décalage météo (Task 2). Hypothèses H2 à H5 de la spec."""
+"""Propositions de décalage météo. Hypothèses H2 à H5 de la spec."""
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Literal

@@ -50,3 +50,20 @@ def test_sans_creneau_apres_refus_aucun():
 def test_reinitialiser():
     e = EtatDemo(); e.changer_mode("automatique", 0.8); e.reinitialiser()
     assert e.mode == "controle" and e.journal == [] and e.planning["C3"].debut == d(15)
+
+def test_annuler_sans_decalage_applique():
+    e = EtatDemo()
+    with pytest.raises(ValueError): e.annuler("C3")      # jamais décalé
+    e.valider("C3")
+    with pytest.raises(ValueError): e.annuler("C3")      # validé à la main, pas appliqué
+
+def test_mode_inconnu():
+    with pytest.raises(ValueError): EtatDemo().changer_mode("manuel", 0.8)
+
+def test_sans_creneau_positif(monkeypatch):
+    from datetime import timedelta
+    monkeypatch.setattr("pirson.etat.PLUIE", {d(14) + timedelta(days=i): 0.9 for i in range(60)})
+    e = EtatDemo()
+    assert "C3" in e.sans_creneau() and e.propositions() == []
+    e.figes.add("C3")
+    assert "C3" not in e.sans_creneau()

@@ -5,9 +5,9 @@
   <p class="chef-nom">Chef d'équipe : <strong>{{ equipe.chef }}</strong></p>
 
   <div class="semaine">
-    {% if not statique %}<a class="nav" href="{{ base }}/equipe/{{ equipe.id }}?semaine={{ precedente }}">← Précédente</a>{% endif %}
+    {% if not statique %}<a class="nav" href="{{ base }}/equipe/{{ equipe.id }}?semaine={{ precedente }}" aria-label="Semaine précédente">← Préc.</a>{% endif %}
     <h2>Semaine {{ numero_semaine }} <span class="du-au">du {{ du }} au {{ au }}</span></h2>
-    {% if not statique %}<a class="nav" href="{{ base }}/equipe/{{ equipe.id }}?semaine={{ suivante }}">Suivante →</a>{% endif %}
+    {% if not statique %}<a class="nav" href="{{ base }}/equipe/{{ equipe.id }}?semaine={{ suivante }}" aria-label="Semaine suivante">Suiv. →</a>{% endif %}
   </div>
 
   <ul class="jours">

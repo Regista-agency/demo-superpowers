@@ -1,9 +1,9 @@
-"""Appli web locale : écran planning de Brice et ses actions (Task 5)."""
+"""Appli web locale : écran planning de Brice, écran téléphone des chefs d'équipe et leurs actions."""
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -19,12 +19,23 @@ ORDRE_ALERTES = {"en_retard": 0, "aujourdhui": 1, "bientot": 2}
 NOMS_EQUIPES = {e.id: e.nom for e in EQUIPES}
 
 
-def semaine_demandee(semaine: Optional[str]) -> date:
-    """Lundi de la semaine demandée (AAAA-MM-JJ) ; absente ou invalide : semaine d'aujourd'hui."""
+SEMAINES_MAX = 520  # dix ans de part et d'autre d'aujourd'hui ; au-delà, semaine par défaut
+
+
+def _semaine_valide(semaine: Optional[str]) -> Optional[date]:
+    """Lundi de la semaine donnée (AAAA-MM-JJ), ou None si absente, invalide ou hors limites."""
     try:
-        return lundi_de(date.fromisoformat(semaine or ""))
+        lundi = lundi_de(date.fromisoformat(semaine or ""))
     except ValueError:
-        return lundi_de(AUJOURDHUI)
+        return None
+    if abs((lundi - lundi_de(AUJOURDHUI)).days) > 7 * SEMAINES_MAX:
+        return None
+    return lundi
+
+
+def semaine_demandee(semaine: Optional[str]) -> date:
+    """Lundi de la semaine demandée ; absente ou invalide : semaine d'aujourd'hui."""
+    return _semaine_valide(semaine) or lundi_de(AUJOURDHUI)
 
 
 def _pourcent(x: float) -> int:
@@ -64,7 +75,7 @@ def contexte_planning(etat: EtatDemo, lundi: date, statique: bool = False, base:
                       lien_equipe: Optional[Callable[[str], str]] = None) -> dict[str, Any]:
     """Tout ce que `planning.html` affiche, en valeurs simples (rendu possible sans requête)."""
     if lien_equipe is None:
-        lien_equipe = lambda equipe_id: f"{base}/equipe/{equipe_id}"  # noqa: E731
+        lien_equipe = lambda equipe_id: f"{base}/equipe/{equipe_id}?semaine={lundi.isoformat()}"  # noqa: E731
     jours = jours_semaine(lundi)
     alertes = sorted(etat.alertes(), key=lambda a: (ORDRE_ALERTES[a.niveau], a.date_limite))
     return {
@@ -73,6 +84,7 @@ def contexte_planning(etat: EtatDemo, lundi: date, statique: bool = False, base:
         "css_href": css_href,
         "message": message,
         "titre": "Planning des équipes",
+        "lundi": lundi.isoformat(),
         "numero_semaine": lundi.isocalendar()[1],
         "du": jour_court(jours[0]),
         "au": jour_court(jours[-1]),
@@ -118,7 +130,7 @@ def contexte_equipe(etat: EtatDemo, equipe_id: str, lundi: date, statique: bool 
         "css_href": css_href,
         "titre": equipe.nom,
         "equipe": equipe,
-        "lien_planning": lien_planning if lien_planning is not None else f"{base}/",
+        "lien_planning": lien_planning if lien_planning is not None else f"{base}/?semaine={lundi.isoformat()}",
         "numero_semaine": lundi.isocalendar()[1],
         "du": jour_court(jours[0]),
         "au": jour_court(jours[-1]),
@@ -140,8 +152,12 @@ def creer_app(etat: Optional[EtatDemo] = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=DOSSIER / "static"), name="static")
     gabarits = Jinja2Templates(directory=GABARITS)
 
-    def retour(url: str = "/") -> RedirectResponse:
-        return RedirectResponse(url, status_code=303)
+    def retour(semaine: Optional[str], message: Optional[str] = None) -> RedirectResponse:
+        """Retour au planning, sur la semaine affichée si elle est valide."""
+        lundi = _semaine_valide(semaine)
+        parametres = ([f"semaine={lundi.isoformat()}"] if lundi else []) \
+            + ([f"message={message}"] if message else [])
+        return RedirectResponse("/?" + "&".join(parametres) if parametres else "/", status_code=303)
 
     @app.get("/")
     def planning(request: Request, semaine: Optional[str] = None,
@@ -158,28 +174,28 @@ def creer_app(etat: Optional[EtatDemo] = None) -> FastAPI:
         return gabarits.TemplateResponse(request, "equipe.html", contexte)
 
     @app.post("/decalages/{chantier_id}/valider")
-    def valider(chantier_id: str):
+    def valider(chantier_id: str, semaine: Optional[str] = Form(None)):
         try:
             etat.valider(chantier_id)
         except ValueError:
-            return retour()
-        return retour("/?message=prevenir")
+            return retour(semaine)
+        return retour(semaine, "prevenir")
 
     @app.post("/decalages/{chantier_id}/refuser")
-    def refuser(chantier_id: str):
+    def refuser(chantier_id: str, semaine: Optional[str] = Form(None)):
         try:
             etat.refuser(chantier_id)
         except ValueError:
             pass
-        return retour()
+        return retour(semaine)
 
     @app.post("/decalages/{chantier_id}/annuler")
-    def annuler(chantier_id: str):
+    def annuler(chantier_id: str, semaine: Optional[str] = Form(None)):
         try:
             etat.annuler(chantier_id)
         except ValueError:
             pass
-        return retour()
+        return retour(semaine)
 
     @app.post("/mode")
     async def mode(request: Request):
@@ -191,12 +207,12 @@ def creer_app(etat: Optional[EtatDemo] = None) -> FastAPI:
             etat.changer_mode(str(formulaire.get("mode", "")), seuil / 100)  # type: ignore[arg-type]
         except ValueError:
             pass
-        return retour()
+        return retour(str(formulaire.get("semaine", "")) or None)
 
     @app.post("/reinitialiser")
-    def reinitialiser():
+    def reinitialiser(semaine: Optional[str] = Form(None)):
         etat.reinitialiser()
-        return retour()
+        return retour(semaine)
 
     return app
 

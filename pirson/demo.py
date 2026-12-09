@@ -1,4 +1,4 @@
-"""Jeu de démonstration de la copie statique (Task 2). Données fictives, dates de décembre 2026."""
+"""Jeu de démonstration (équipes, chantiers, fiches, météo) utilisé par l'appli et la copie statique. Données fictives, dates de décembre 2026."""
 from dataclasses import dataclass
 from datetime import date
 

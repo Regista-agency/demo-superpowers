@@ -1,4 +1,4 @@
-"""Alertes de commande (Task 1). Hypothèses H1 et H3 de la spec."""
+"""Alertes de commande. Hypothèses H1 et H3 de la spec."""
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Literal

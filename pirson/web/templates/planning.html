@@ -12,6 +12,7 @@
   </div>
   {% if not statique %}
   <form class="mode" method="post" action="{{ base }}/mode">
+    <input type="hidden" name="semaine" value="{{ lundi }}">
     <fieldset>
       <legend>Décalages météo</legend>
       <label><input type="radio" name="mode" value="controle"{% if mode == "controle" %} checked{% endif %}> Contrôle <small>(je valide chaque décalage)</small></label>
@@ -55,7 +56,7 @@
           {% if c.id %}
           <div class="bloc{% if c.a_decaler %} a-decaler{% endif %}" style="--equipe: {{ ligne.equipe.couleur }}">
             <strong>{{ c.client }}</strong>{% if c.suite %} <em class="suite">suite</em>{% endif %}
-            <span>{{ c.commune }}</span>
+            <span class="commune">{{ c.commune }}</span>
             <span class="nature">{{ c.nature }}</span>
             {% if c.a_decaler %}<span class="etiquette">Décalage proposé</span>{% endif %}
           </div>
@@ -79,8 +80,8 @@
         <div>{{ d.ancien }} → {{ d.nouveau }} · confiance {{ d.confiance }} %</div>
         {% if not statique %}
         <div class="actions">
-          <form method="post" action="{{ base }}/decalages/{{ d.id }}/valider"><button type="submit" class="principal">Valider</button></form>
-          <form method="post" action="{{ base }}/decalages/{{ d.id }}/refuser"><button type="submit">Refuser</button></form>
+          <form method="post" action="{{ base }}/decalages/{{ d.id }}/valider"><input type="hidden" name="semaine" value="{{ lundi }}"><button type="submit" class="principal">Valider</button></form>
+          <form method="post" action="{{ base }}/decalages/{{ d.id }}/refuser"><input type="hidden" name="semaine" value="{{ lundi }}"><button type="submit">Refuser</button></form>
         </div>
         {% endif %}
       </li>
@@ -95,7 +96,7 @@
         <div>Appliqué automatiquement : {{ d.ancien }} → {{ d.nouveau }} · confiance {{ d.confiance }} %</div>
         {% if not statique %}
         <div class="actions">
-          <form method="post" action="{{ base }}/decalages/{{ d.id }}/annuler"><button type="submit">Annuler</button></form>
+          <form method="post" action="{{ base }}/decalages/{{ d.id }}/annuler"><input type="hidden" name="semaine" value="{{ lundi }}"><button type="submit">Annuler</button></form>
         </div>
         {% endif %}
       </li>
@@ -136,6 +137,7 @@
 
   {% if not statique %}
   <form method="post" action="{{ base }}/reinitialiser" class="reinitialiser">
+    <input type="hidden" name="semaine" value="{{ lundi }}">
     <button type="submit">Réinitialiser la démo</button>
   </form>
   {% endif %}

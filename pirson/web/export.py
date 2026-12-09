@@ -1,4 +1,4 @@
-"""Copie HTML statique du visuel, partageable sans serveur (Task 7)."""
+"""Copie HTML statique du visuel, partageable sans serveur."""
 import shutil
 import sys
 from pathlib import Path

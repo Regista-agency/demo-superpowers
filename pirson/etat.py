@@ -1,4 +1,4 @@
-"""État de la démo : mode, seuil, planning, journal des décisions (Task 3)."""
+"""État de la démo : mode, seuil, planning, journal des décisions."""
 from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal, Optional

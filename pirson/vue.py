@@ -1,4 +1,4 @@
-"""Aides d'affichage du planning (Task 4) : semaine, météo, grille. Fonctions pures."""
+"""Aides d'affichage du planning : semaine, météo, grille. Fonctions pures."""
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Iterable, Optional

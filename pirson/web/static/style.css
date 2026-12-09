@@ -133,8 +133,8 @@ button.principal:hover, .mode button:hover { background: #16304f; }
 }
 .grille thead th.pluvieux { background: var(--pluie); }
 .grille thead th.aujourdhui { box-shadow: inset 0 -3px 0 var(--accent); }
-.libelle { display: block; }
-.meteo { display: block; font-weight: 400; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.grille .libelle { display: block; }
+.grille .meteo { display: block; font-weight: 400; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
 
 .col-equipe { width: 150px; text-align: left; }
 tbody .col-equipe { border-left: 4px solid var(--equipe); }
@@ -143,25 +143,24 @@ tbody .col-equipe { border-left: 4px solid var(--equipe); }
 .chef { display: block; font-weight: 400; font-size: .85rem; color: var(--texte-doux); }
 
 .bloc {
-  height: 100%;
   padding: .4rem .55rem;
   border-left: 4px solid var(--equipe);
   border-radius: 4px;
   background: var(--fond-doux);
   background: color-mix(in srgb, var(--equipe) 10%, #fff);
 }
-.bloc span { display: block; font-size: .9rem; }
-.bloc .nature { color: var(--texte-doux); font-size: .82rem; }
+.bloc .commune { display: block; font-size: .9rem; }
+.bloc .nature { display: block; color: var(--texte-doux); font-size: .82rem; }
 .suite { font-size: .8rem; color: var(--texte-doux); }
 .bloc.a-decaler { outline: 1px dashed var(--accent); outline-offset: -1px; }
-.etiquette {
-  display: inline-block !important;
+.bloc .etiquette {
+  display: inline-block;
   margin-top: .25rem;
   padding: 0 .4rem;
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
-  font-size: .72rem !important;
+  font-size: .72rem;
   white-space: nowrap;
 }
 
@@ -183,7 +182,7 @@ tbody .col-equipe { border-left: 4px solid var(--equipe); }
 .sans-creneau div:last-child { color: var(--rouge); }
 .vide { margin: 0; color: var(--texte-doux); }
 
-.alerte { padding-left: .75rem !important; border-left: 4px solid var(--bord); }
+.liste .alerte { padding-left: .75rem; border-left: 4px solid var(--bord); }
 .niveau { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .03em; }
 .alerte.en_retard { border-left-color: var(--rouge); }
 .alerte.en_retard .niveau { color: var(--rouge); }
@@ -199,17 +198,18 @@ tbody .col-equipe { border-left: 4px solid var(--equipe); }
 .telephone { max-width: 480px; margin: 0 auto; font-size: 1.1rem; }
 .telephone .retour { display: inline-block; padding: .5rem 0; }
 .telephone .chef-nom { margin: .25rem 0 .75rem; font-size: 1.25rem; }
-.telephone .semaine { flex-wrap: wrap; gap: .5rem; }
-.telephone .semaine h2 { font-size: 1.1rem; }
-.telephone .nav { padding: .5rem 0; }
-.jours { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
-.jour {
+.telephone .semaine { flex-wrap: nowrap; justify-content: space-between; gap: .5rem; }
+.telephone .semaine h2 { flex: 1; min-width: 0; text-align: center; font-size: 1.05rem; }
+.telephone .du-au { display: block; font-size: .85rem; }
+.telephone .nav { padding: .5rem .7rem; }
+.telephone .jours { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.telephone .jour {
   display: flex; flex-direction: column; gap: .15rem;
   padding: .75rem 1rem;
   border: 1px solid var(--bord);
   border-left: 6px solid var(--equipe);
   border-radius: 8px;
 }
-.jour.libre { background: var(--fond-doux); color: var(--texte-doux); }
-.jour-tete { display: flex; justify-content: space-between; font-weight: 700; }
-.jour .meteo { font-size: 1.3rem; }
+.telephone .jour.libre { background: var(--fond-doux); color: var(--texte-doux); }
+.telephone .jour-tete { display: flex; justify-content: space-between; font-weight: 700; }
+.telephone .jour .meteo { font-size: 1.3rem; }
