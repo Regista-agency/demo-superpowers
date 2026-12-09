@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block contenu %}
+{% if message == "prevenir" %}
+<p class="message" role="status">Pensez à prévenir le client</p>
+{% endif %}
+
+<section class="barre">
+  <div class="semaine">
+    {% if not statique %}<a class="nav" href="{{ base }}/?semaine={{ precedente }}">← Semaine précédente</a>{% endif %}
+    <h2>Semaine {{ numero_semaine }} <span class="du-au">du {{ du }} au {{ au }}</span></h2>
+    {% if not statique %}<a class="nav" href="{{ base }}/?semaine={{ suivante }}">Semaine suivante →</a>{% endif %}
+  </div>
+  {% if not statique %}
+  <form class="mode" method="post" action="{{ base }}/mode">
+    <fieldset>
+      <legend>Décalages météo</legend>
+      <label><input type="radio" name="mode" value="controle"{% if mode == "controle" %} checked{% endif %}> Contrôle <small>(je valide chaque décalage)</small></label>
+      <label><input type="radio" name="mode" value="automatique"{% if mode == "automatique" %} checked{% endif %}> Automatique <small>(appliqué d'office au-dessus du seuil)</small></label>
+      <label class="seuil">Seuil de confiance
+        <input type="range" name="seuil" min="50" max="100" step="5" value="{{ seuil }}"
+               oninput="this.nextElementSibling.textContent = this.value + ' %'">
+        <output>{{ seuil }} %</output>
+      </label>
+      <button type="submit">Appliquer</button>
+    </fieldset>
+  </form>
+  {% else %}
+  <p class="mode-fixe">Mode {% if mode == "controle" %}Contrôle{% else %}Automatique{% endif %} · seuil de confiance {{ seuil }} %</p>
+  {% endif %}
+</section>
+
+<div class="ecran">
+<section class="planning" aria-label="Planning de la semaine">
+  <table class="grille">
+    <thead>
+      <tr>
+        <th class="col-equipe">Équipe</th>
+        {% for j in jours %}
+        <th class="jour{% if j.pluvieux %} pluvieux{% endif %}{% if j.aujourdhui %} aujourdhui{% endif %}">
+          <span class="libelle">{{ j.libelle }}</span>
+          <span class="meteo">{{ j.icone }}{% if j.pluie is not none %} {{ j.pluie }} %{% endif %}</span>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for ligne in lignes %}
+      <tr>
+        <th class="col-equipe" scope="row" style="--equipe: {{ ligne.equipe.couleur }}">
+          <a href="{{ ligne.href }}">{{ ligne.equipe.nom }}</a>
+          <span class="chef">{{ ligne.equipe.chef }}</span>
+        </th>
+        {% for c in ligne.cellules %}
+        <td colspan="{{ c.largeur }}">
+          {% if c.id %}
+          <div class="bloc{% if c.a_decaler %} a-decaler{% endif %}" style="--equipe: {{ ligne.equipe.couleur }}">
+            <strong>{{ c.client }}</strong>{% if c.suite %} <em class="suite">suite</em>{% endif %}
+            <span>{{ c.commune }}</span>
+            <span class="nature">{{ c.nature }}</span>
+            {% if c.a_decaler %}<span class="etiquette">Décalage proposé</span>{% endif %}
+          </div>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<aside class="panneaux">
+  <section class="panneau">
+    <h3>Décalages météo</h3>
+    {% if propositions %}
+    <ul class="liste">
+      {% for d in propositions %}
+      <li class="decalage">
+        <div><strong>{{ d.client }}</strong> · {{ d.commune }} <span class="equipe">{{ d.equipe }}</span></div>
+        <div>{{ d.ancien }} → {{ d.nouveau }} · confiance {{ d.confiance }} %</div>
+        {% if not statique %}
+        <div class="actions">
+          <form method="post" action="{{ base }}/decalages/{{ d.id }}/valider"><button type="submit" class="principal">Valider</button></form>
+          <form method="post" action="{{ base }}/decalages/{{ d.id }}/refuser"><button type="submit">Refuser</button></form>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if appliques %}
+    <ul class="liste">
+      {% for d in appliques %}
+      <li class="decalage applique">
+        <div><strong>{{ d.client }}</strong> · {{ d.commune }} <span class="equipe">{{ d.equipe }}</span></div>
+        <div>Appliqué automatiquement : {{ d.ancien }} → {{ d.nouveau }} · confiance {{ d.confiance }} %</div>
+        {% if not statique %}
+        <div class="actions">
+          <form method="post" action="{{ base }}/decalages/{{ d.id }}/annuler"><button type="submit">Annuler</button></form>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if sans_creneau %}
+    <ul class="liste">
+      {% for s in sans_creneau %}
+      <li class="decalage sans-creneau">
+        <div><strong>{{ s.client }}</strong> · {{ s.commune }} <span class="equipe">{{ s.equipe }}</span></div>
+        <div>Pas de créneau libre trouvé, à replanifier à la main</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if not propositions and not appliques and not sans_creneau %}
+    <p class="vide">Aucun décalage à traiter.</p>
+    {% endif %}
+  </section>
+
+  <section class="panneau">
+    <h3>Commandes fournisseur</h3>
+    {% if alertes %}
+    <ul class="liste">
+      {% for a in alertes %}
+      <li class="alerte {{ a.niveau }}">
+        <span class="niveau">{% if a.niveau == "en_retard" %}En retard{% elif a.niveau == "aujourdhui" %}Aujourd'hui{% else %}Bientôt{% endif %}</span>
+        <div><strong>{{ a.client }}</strong> · {{ a.commune }} <span class="equipe">{{ a.equipe }}</span></div>
+        <div>Commande à passer au plus tard le {{ a.date_limite }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vide">Aucune commande à passer.</p>
+    {% endif %}
+  </section>
+
+  {% if not statique %}
+  <form method="post" action="{{ base }}/reinitialiser" class="reinitialiser">
+    <button type="submit">Réinitialiser la démo</button>
+  </form>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ titre }} · Toiture Pirson</title>
+<link rel="stylesheet" href="{{ css_href }}">
+</head>
+<body>
+{% if statique %}<div class="bandeau">Copie de démonstration, la version interactive se montre en rendez-vous</div>{% endif %}
+<header class="entete">
+  <div class="marque">Toiture Pirson</div>
+  <h1>{{ titre }}</h1>
+</header>
+<main>
+{% block contenu %}{% endblock %}
+</main>
+</body>
+</html>
