@@ -41,11 +41,14 @@ def _pluvieux(jour: date, pluie: dict[date, float]) -> bool:
 
 
 def proposer_decalages(chantiers: list[Chantier], pluie: dict[date, float],
-                       mode: Mode, seuil_confiance: float) -> list[Decalage]:
+                       mode: Mode, seuil_confiance: float,
+                       figes: frozenset = frozenset()) -> list[Decalage]:
     decalages = []
     blocs = {id(c): jours_du_bloc(c.debut, c.duree_jours) for c in chantiers}
     reserves: dict[str, set[date]] = {}  # H7 ; anciens jours conservés (H8)
     for c in sorted(chantiers, key=lambda ch: ch.debut):  # H6 : tri stable
+        if c.id in figes:  # figé : jamais proposé ni déplacé, reste un obstacle
+            continue
         if not any(_pluvieux(j, pluie) for j in blocs[id(c)]):
             continue
         interdits = set(reserves.get(c.equipe, set()))

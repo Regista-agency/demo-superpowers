@@ -59,3 +59,10 @@ def test_reservation_aussi_en_automatique():  # H7
     res = proposer_decalages([ch("C1", "E1", LUN, 1), ch("C2", "E1", MAR, 1)], pluie, "automatique", 0.8)
     assert debuts(res) == {"C1": MER, "C2": JEU}
     assert all(d.statut == "applique" for d in res)
+
+def test_chantier_fige_jamais_propose_mais_bloque():
+    a, b = ch("C1", "E1", LUN, 1), ch("C2", "E1", MAR, 1)
+    res = proposer_decalages([a, b], {LUN: 0.9, MAR: 0.9}, "controle", 0.8, figes=frozenset({"C1"}))
+    assert debuts(res) == {"C2": MER}  # C1 figé : pas proposé ; C2 libre dès mercredi
+    res = proposer_decalages([a, b], {LUN: 0.9}, "controle", 0.8, figes=frozenset({"C2"}))
+    assert debuts(res) == {"C1": MER}  # C2 figé reste un obstacle mardi
