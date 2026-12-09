@@ -25,7 +25,7 @@ Interface téléphone, liaison Batigest, notifications, API météo réelle, dé
 | H2 | Un jour est « pluvieux » si probabilité de pluie ≥ 60 % | Seuil à fixer avec Brice |
 | H3 | Pas de chantier le samedi ni le dimanche | Usage courant en couverture |
 | H4 | Un chantier occupe une équipe sur des jours consécutifs ; on décale le bloc entier | Simplification |
-| H5 | Confiance = 1 − probabilité de pluie du lendemain du nouveau jour (simplifié) | Stand-in de démo |
+| H5 | Confiance = 1 − plus forte probabilité de pluie sur les jours du nouveau créneau | Stand-in de démo |
 
 ## Approches considérées
 1. **Noyau de règles pur en Python, testé (retenu)** : rapide, montre le TDD, branchable plus tard sur n8n ou une API.
