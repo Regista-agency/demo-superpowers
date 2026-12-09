@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -103,6 +103,37 @@ def contexte_planning(etat: EtatDemo, lundi: date, statique: bool = False, base:
     }
 
 
+def contexte_equipe(etat: EtatDemo, equipe_id: str, lundi: date, statique: bool = False,
+                    base: str = "", css_href: str = "/static/style.css",
+                    lien_planning: Optional[str] = None) -> dict[str, Any]:
+    """Tout ce que `equipe.html` affiche, en valeurs simples (rendu possible sans requête)."""
+    equipe = next((e for e in EQUIPES if e.id == equipe_id), None)
+    if equipe is None:
+        raise KeyError(equipe_id)
+    jours = jours_semaine(lundi)
+    cases = grille(etat.planning.values(), lundi).get(equipe_id, {})
+    return {
+        "statique": statique,
+        "base": base,
+        "css_href": css_href,
+        "titre": equipe.nom,
+        "equipe": equipe,
+        "lien_planning": lien_planning if lien_planning is not None else f"{base}/",
+        "numero_semaine": lundi.isocalendar()[1],
+        "du": jour_court(jours[0]),
+        "au": jour_court(jours[-1]),
+        "precedente": (lundi - timedelta(days=7)).isoformat(),
+        "suivante": (lundi + timedelta(days=7)).isoformat(),
+        "jours": [dict(libelle=jour_court(j), icone=icone_meteo(PLUIE.get(j)),
+                       chantier=_chantier(cases[j].chantier_id) if j in cases else None)
+                  for j in jours],
+        "changements": [{"annule": e.decision == "annule",
+                         "ancien": jour_court(e.ancien_debut),
+                         "nouveau": jour_court(e.nouveau_debut),
+                         **_chantier(e.chantier_id)} for e in etat.changements(equipe_id)],
+    }
+
+
 def creer_app(etat: Optional[EtatDemo] = None) -> FastAPI:
     etat = etat if etat is not None else EtatDemo()
     app = FastAPI(title="Toiture Pirson, planning")
@@ -117,6 +148,14 @@ def creer_app(etat: Optional[EtatDemo] = None) -> FastAPI:
                  message: Optional[str] = None):
         contexte = contexte_planning(etat, semaine_demandee(semaine), message=message)
         return gabarits.TemplateResponse(request, "planning.html", contexte)
+
+    @app.get("/equipe/{equipe_id}")
+    def equipe(request: Request, equipe_id: str, semaine: Optional[str] = None):
+        try:
+            contexte = contexte_equipe(etat, equipe_id, semaine_demandee(semaine))
+        except KeyError:
+            raise HTTPException(status_code=404, detail="Équipe inconnue")
+        return gabarits.TemplateResponse(request, "equipe.html", contexte)
 
     @app.post("/decalages/{chantier_id}/valider")
     def valider(chantier_id: str):

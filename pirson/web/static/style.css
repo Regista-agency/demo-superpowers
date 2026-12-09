@@ -194,3 +194,22 @@ tbody .col-equipe { border-left: 4px solid var(--equipe); }
 
 .reinitialiser { margin: 0; }
 .reinitialiser button { width: 100%; color: var(--texte-doux); }
+
+/* Écran téléphone du chef d'équipe : une colonne, gros texte */
+.telephone { max-width: 480px; margin: 0 auto; font-size: 1.1rem; }
+.telephone .retour { display: inline-block; padding: .5rem 0; }
+.telephone .chef-nom { margin: .25rem 0 .75rem; font-size: 1.25rem; }
+.telephone .semaine { flex-wrap: wrap; gap: .5rem; }
+.telephone .semaine h2 { font-size: 1.1rem; }
+.telephone .nav { padding: .5rem 0; }
+.jours { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.jour {
+  display: flex; flex-direction: column; gap: .15rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--bord);
+  border-left: 6px solid var(--equipe);
+  border-radius: 8px;
+}
+.jour.libre { background: var(--fond-doux); color: var(--texte-doux); }
+.jour-tete { display: flex; justify-content: space-between; font-weight: 700; }
+.jour .meteo { font-size: 1.3rem; }

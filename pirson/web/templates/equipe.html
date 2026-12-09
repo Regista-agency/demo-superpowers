@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="telephone" style="--equipe: {{ equipe.couleur }}">
+  <a class="retour" href="{{ lien_planning }}">← Planning des équipes</a>
+  <p class="chef-nom">Chef d'équipe : <strong>{{ equipe.chef }}</strong></p>
+
+  <div class="semaine">
+    {% if not statique %}<a class="nav" href="{{ base }}/equipe/{{ equipe.id }}?semaine={{ precedente }}">← Précédente</a>{% endif %}
+    <h2>Semaine {{ numero_semaine }} <span class="du-au">du {{ du }} au {{ au }}</span></h2>
+    {% if not statique %}<a class="nav" href="{{ base }}/equipe/{{ equipe.id }}?semaine={{ suivante }}">Suivante →</a>{% endif %}
+  </div>
+
+  <ul class="jours">
+    {% for j in jours %}
+    <li class="jour{% if not j.chantier %} libre{% endif %}">
+      <div class="jour-tete"><span>{{ j.libelle }}</span><span class="meteo">{{ j.icone }}</span></div>
+      {% if j.chantier %}
+      <strong>{{ j.chantier.client }}</strong>
+      <span>{{ j.chantier.commune }}</span>
+      <span class="nature">{{ j.chantier.nature }}</span>
+      {% else %}
+      <span class="nature">Pas de chantier</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <section class="panneau">
+    <h3>Changements reçus</h3>
+    {% if changements %}
+    <ul class="liste">
+      {% for c in changements %}
+      <li>
+        <strong>{{ c.client }}</strong> · {{ c.commune }}
+        <div>{% if c.annule %}Décalage annulé, retour au {{ c.nouveau }}{% else %}Décalé du {{ c.ancien }} au {{ c.nouveau }}{% endif %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="vide">Aucun changement pour l'instant</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
