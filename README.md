@@ -17,3 +17,12 @@ Lancer : `pip install pytest && python3 -m pytest -q`
 3. `git push -u origin feature/<sujet>` puis ouvrir une PR vers `master`.
 4. La CI (`.github/workflows/ci.yml`) lance les tests sur Python 3.9 et 3.12 ; on fusionne seulement si elle est verte.
 5. Release : `git tag v0.X.0 && git push origin v0.X.0` ; `.github/workflows/release.yml` relance les tests et crée la release GitHub avec les notes générées.
+
+## Lancer le visuel
+Écran planning de Brice et écran téléphone du chef d'équipe, sur les données de démonstration.
+
+1. Installer les dépendances : `.venv/bin/pip install -r requirements.txt`
+2. Lancer le serveur : `.venv/bin/uvicorn pirson.web.app:app --reload`
+3. Ouvrir http://localhost:8000 dans le navigateur.
+
+Copie partageable (pages HTML sans serveur, bandeau « Copie de démonstration… ») : `.venv/bin/python -m pirson.web.export` produit le dossier `export/` ; ouvrir `export/index.html`.
