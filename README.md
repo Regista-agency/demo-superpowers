@@ -12,9 +12,9 @@ Historique git = une étape du flux par commit :
 Lancer : `pip install pytest && python3 -m pytest -q`
 
 ## Workflow de travail (type feature)
-1. Partir de `master` à jour : `git switch master && git pull`, puis `git switch -c feature/<sujet>`.
+1. Partir de `main` à jour : `git switch main && git pull`, puis `git switch -c feature/<sujet>`.
 2. Travailler avec superpowers (brainstorm → plan → sous-agents), commits sur la branche.
-3. `git push -u origin feature/<sujet>` puis ouvrir une PR vers `master`.
+3. `git push -u origin feature/<sujet>` puis ouvrir une PR vers `main`.
 4. La CI (`.github/workflows/ci.yml`) lance les tests sur Python 3.9 et 3.12 ; on fusionne seulement si elle est verte.
 5. Release : `git tag v0.X.0 && git push origin v0.X.0` ; `.github/workflows/release.yml` relance les tests et crée la release GitHub avec les notes générées.
 
