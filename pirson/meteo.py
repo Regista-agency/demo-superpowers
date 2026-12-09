@@ -43,19 +43,22 @@ def _pluvieux(jour: date, pluie: dict[date, float]) -> bool:
 def proposer_decalages(chantiers: list[Chantier], pluie: dict[date, float],
                        mode: Mode, seuil_confiance: float) -> list[Decalage]:
     decalages = []
-    for c in chantiers:
+    occupes = jours_occupes(chantiers)
+    for c in sorted(chantiers, key=lambda c: c.debut):  # H6 : tri stable
         if not any(_pluvieux(j, pluie) for j in jours_du_bloc(c.debut, c.duree_jours)):
             continue
+        interdits = occupes[c.equipe] - set(jours_du_bloc(c.debut, c.duree_jours))
         candidat = c.debut
         for _ in range(RECHERCHE_MAX_JOURS):
             candidat += timedelta(days=1)
             if not est_ouvre(candidat):
                 continue
             bloc = jours_du_bloc(candidat, c.duree_jours)
-            if not any(_pluvieux(j, pluie) for j in bloc):
+            if not any(_pluvieux(j, pluie) for j in bloc) and interdits.isdisjoint(bloc):
                 confiance = round(1 - max(pluie.get(j, 0.0) for j in bloc), 2)
                 auto = mode == "automatique" and confiance >= seuil_confiance
                 decalages.append(Decalage(c.id, c.debut, candidat, confiance,
                                           "applique" if auto else "propose"))
+                occupes[c.equipe].update(bloc)  # H7 ; anciens jours conservés (H8)
                 break
     return decalages
