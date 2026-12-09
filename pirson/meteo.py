@@ -43,11 +43,15 @@ def _pluvieux(jour: date, pluie: dict[date, float]) -> bool:
 def proposer_decalages(chantiers: list[Chantier], pluie: dict[date, float],
                        mode: Mode, seuil_confiance: float) -> list[Decalage]:
     decalages = []
-    occupes = jours_occupes(chantiers)
-    for c in sorted(chantiers, key=lambda c: c.debut):  # H6 : tri stable
-        if not any(_pluvieux(j, pluie) for j in jours_du_bloc(c.debut, c.duree_jours)):
+    blocs = {id(c): jours_du_bloc(c.debut, c.duree_jours) for c in chantiers}
+    reserves: dict[str, set[date]] = {}  # H7 ; anciens jours conservés (H8)
+    for c in sorted(chantiers, key=lambda ch: ch.debut):  # H6 : tri stable
+        if not any(_pluvieux(j, pluie) for j in blocs[id(c)]):
             continue
-        interdits = occupes[c.equipe] - set(jours_du_bloc(c.debut, c.duree_jours))
+        interdits = set(reserves.get(c.equipe, set()))
+        for autre in chantiers:
+            if autre is not c and autre.equipe == c.equipe:
+                interdits.update(blocs[id(autre)])
         candidat = c.debut
         for _ in range(RECHERCHE_MAX_JOURS):
             candidat += timedelta(days=1)
@@ -59,6 +63,6 @@ def proposer_decalages(chantiers: list[Chantier], pluie: dict[date, float],
                 auto = mode == "automatique" and confiance >= seuil_confiance
                 decalages.append(Decalage(c.id, c.debut, candidat, confiance,
                                           "applique" if auto else "propose"))
-                occupes[c.equipe].update(bloc)  # H7 ; anciens jours conservés (H8)
+                reserves.setdefault(c.equipe, set()).update(bloc)
                 break
     return decalages

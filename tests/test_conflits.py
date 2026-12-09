@@ -43,3 +43,19 @@ def test_bloc_partiellement_occupe_refuse():
 def test_aucun_creneau_libre():
     res = proposer_decalages([ch("C1", "E1", LUN, 1), ch("C2", "E1", MAR, 30)], {LUN: 0.9}, "controle", 0.8)
     assert res == []
+
+def test_chantiers_deja_superposes():
+    a, b = ch("A", "E1", LUN, 2), ch("B", "E1", MAR, 1)  # partagent déjà mar 15
+    res = proposer_decalages([a, b], {LUN: 0.9}, "controle", 0.8)
+    assert debuts(res) == {"A": MER}  # bloc mer-jeu ; jamais sur mar (occupé par B)
+
+def test_jours_liberes_restent_reserves():  # H8
+    res = proposer_decalages([ch("A", "E1", LUN, 1), ch("B", "E1", MAR, 3)],
+                             {LUN: 0.9, MAR: 0.9}, "controle", 0.8)
+    assert debuts(res) == {"A": VEN, "B": date(2026, 12, 21)}
+
+def test_reservation_aussi_en_automatique():  # H7
+    pluie = {LUN: 0.9, MAR: 0.9}
+    res = proposer_decalages([ch("C1", "E1", LUN, 1), ch("C2", "E1", MAR, 1)], pluie, "automatique", 0.8)
+    assert debuts(res) == {"C1": MER, "C2": JEU}
+    assert all(d.statut == "applique" for d in res)

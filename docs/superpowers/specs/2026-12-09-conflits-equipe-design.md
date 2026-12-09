@@ -21,7 +21,7 @@ Réorganiser tout le planning, gérer plusieurs équipes par chantier, signaler 
 |---|---|---|
 | H6 | Les chantiers touchés sont traités par date de début, le plus tôt d'abord ; le premier servi réserve son créneau | Simple et prévisible pour Brice |
 | H7 | Un créneau proposé (même non appliqué) est réservé pour la suite du calcul | Sinon deux propositions peuvent se chevaucher |
-| H8 | Les jours libérés par un chantier décalé ne sont pas réutilisés | Ce sont des jours de pluie de toute façon |
+| H8 | Les jours libérés par un chantier décalé ne sont pas réutilisés | Prudent et prévisible : un jour libéré n'est pas redistribué dans le même calcul (même s'il est sec) |
 
 ## Approches considérées
 1. **Créneaux occupés = indisponibles (retenu)** : on cherche le prochain bloc sec *et libre* pour l'équipe. Petit changement dans `meteo.py`, respecte l'anti-objectif.
